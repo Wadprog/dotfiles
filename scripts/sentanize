@@ -22,6 +22,7 @@ Usage: sentanize <command> [options] <package-name>
 
 Commands:
     install     Install a package and add it to Brewfile
+    uninstall   Uninstall a package (casks are zapped) and remove it from Brewfile
 
 Options:
     --cask      Install as a cask (GUI application)
@@ -34,6 +35,8 @@ Examples:
     sentanize install --cask raycast
     sentanize install --branch yazi
     sentanize install --cask --branch --no-push rectangle
+    sentanize uninstall lynx
+    sentanize uninstall --no-push zed
 EOF
 }
 
@@ -106,6 +109,7 @@ git_commit_and_push() {
     local package=$1
     local create_branch=$2
     local no_push=$3
+    local action=${4:-installed}
 
     cd "$DOTFILES_DIR" || exit 1
 
@@ -117,21 +121,21 @@ git_commit_and_push() {
 
     # Create branch if requested
     if $create_branch; then
-        local branch_name="install/$package"
+        local branch_name="${action%ed}/$package"
         info "Creating branch: $branch_name"
         git checkout -b "$branch_name"
     fi
 
     # Stage and commit
     git add "$BREWFILE"
-    git commit -m "installed $package"
+    git commit -m "$action $package"
 
     if [ $? -ne 0 ]; then
         error "Failed to create commit"
         return 1
     fi
 
-    success "Created commit: installed $package"
+    success "Created commit: $action $package"
 
     # Push if not disabled
     if ! $no_push; then
@@ -220,11 +224,90 @@ install_package() {
     fi
 }
 
+remove_from_brewfile() {
+    local package=$1
+    local pattern="^(brew|cask) \"$package\""
+
+    if ! grep -qE "$pattern" "$BREWFILE"; then
+        warning "Package '$package' not in Brewfile"
+        return 1
+    fi
+
+    # Write to a temp file instead of sed -i, whose flags differ between BSD and GNU
+    local tmp
+    tmp=$(mktemp)
+    grep -vE "$pattern" "$BREWFILE" > "$tmp" && cat "$tmp" > "$BREWFILE"
+    rm -f "$tmp"
+    return 0
+}
+
+uninstall_package() {
+    local package=""
+    local create_branch=false
+    local no_push=false
+
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --branch)
+                create_branch=true
+                shift
+                ;;
+            --no-push)
+                no_push=true
+                shift
+                ;;
+            -*)
+                error "Unknown option: $1"
+                show_help
+                exit 1
+                ;;
+            *)
+                package="$1"
+                shift
+                ;;
+        esac
+    done
+
+    if [ -z "$package" ]; then
+        error "Package name is required"
+        show_help
+        exit 1
+    fi
+
+    info "Uninstalling $package..."
+
+    # Brewfile entries don't reliably say brew vs cask, so ask Homebrew
+    if brew list --cask "$package" > /dev/null 2>&1; then
+        brew uninstall --zap --cask "$package"
+    elif brew list --formula "$package" > /dev/null 2>&1; then
+        brew uninstall "$package"
+    else
+        warning "Package '$package' is not installed"
+    fi
+
+    if brew list "$package" > /dev/null 2>&1; then
+        error "Failed to uninstall $package"
+        exit 1
+    fi
+
+    success "Uninstalled $package"
+
+    info "Removing $package from Brewfile..."
+    if remove_from_brewfile "$package"; then
+        success "Removed $package from Brewfile"
+        git_commit_and_push "$package" "$create_branch" "$no_push" "uninstalled"
+    fi
+}
+
 # Main
 case "${1:-}" in
     install)
         shift
         install_package "$@"
+        ;;
+    uninstall)
+        shift
+        uninstall_package "$@"
         ;;
     -h|--help)
         show_help
