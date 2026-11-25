@@ -278,7 +278,8 @@ uninstall_package() {
 
     # Brewfile entries don't reliably say brew vs cask, so ask Homebrew
     if brew list --cask "$package" > /dev/null 2>&1; then
-        brew uninstall --zap --cask "$package"
+        # --force clears the Homebrew record when the .app was already deleted by hand
+        brew uninstall --zap --cask "$package" || brew uninstall --zap --force --cask "$package"
     elif brew list --formula "$package" > /dev/null 2>&1; then
         brew uninstall "$package"
     else
