@@ -25,9 +25,9 @@ export const baseStyles = `
     box-sizing: border-box;
   }
   .tabs { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
-  .tab { padding: 4px 10px; border-radius: 10px; cursor: pointer;
-         background: var(--surface0); color: var(--subtext); font-weight: 600; }
-  .tab.active { background: var(--accent); color: var(--base); }
+  .tab { padding: 4px 10px; cursor: pointer; color: var(--subtext); font-weight: 600;
+         border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
   .icons { margin-left: auto; display: flex; gap: 10px; align-items: center; }
   .icon { cursor: pointer; font-size: 16px; color: var(--accent); user-select: none; }
   .empty { color: var(--subtext); }
