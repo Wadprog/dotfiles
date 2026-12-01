@@ -1,5 +1,6 @@
+import { toggleDone } from "../actions.js";
 import { dueLabel } from "../dates.js";
-import { dueSoon, isDone } from "../selectors.js";
+import { deadlines, deadlinesLabel, isDone, todayItems } from "../selectors.js";
 import { ItemRow } from "./ItemRow.jsx";
 
 const DueRow = ({ item }) => (
@@ -9,26 +10,31 @@ const DueRow = ({ item }) => (
   </div>
 );
 
-const DueSoon = ({ items }) => (
-  <div>
-    <div className="section">Due soon</div>
-    {items.map((item) => <DueRow key={item.id} item={item} />)}
-  </div>
-);
+const Deadlines = ({ state }) => {
+  const items = deadlines(state);
+
+  return (
+    <div>
+      <div className="section">{deadlinesLabel(state)}</div>
+      {items.length === 0 && <div className="empty">Nothing due</div>}
+      {items.map((item) => <DueRow key={item.id} item={item} />)}
+    </div>
+  );
+};
 
 export const TodayView = ({ state, dispatch }) => {
-  const due = dueSoon(state);
+  const items = todayItems(state);
 
   return (
     <div className="scroll">
-      {due.length > 0 && <DueSoon items={due} />}
+      <Deadlines state={state} />
       <div className="section">Today</div>
-      {state.picks.length === 0 && <div className="empty">Nothing picked yet. Open Plan to choose.</div>}
-      {state.picks.map((item) => {
-        const done = isDone(state, item.id);
+      {items.length === 0 && <div className="empty">Nothing for today. Open Plan to choose.</div>}
+      {items.map((item) => {
+        const done = isDone(state, item);
         return (
           <ItemRow key={item.id} item={item} checked={done} done={done}
-                   onChange={() => dispatch({ type: "DONE", id: item.id })} />
+                   onChange={() => toggleDone(state, dispatch, item)} />
         );
       })}
     </div>

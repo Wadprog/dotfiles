@@ -6,7 +6,7 @@ export const SettingsPanel = ({ state, dispatch }) => {
 
   return (
     <div>
-      <div className="section">Show school deadlines ahead</div>
+      <div className="section">Deadlines ahead</div>
       <Stepper label="" unit={leadDays === 1 ? " day" : " days"} value={leadDays} min={0} max={14} step={1}
                onChange={(v) => set("leadDays", v)} />
       <ThemePicker flavor={flavor} accent={accent}

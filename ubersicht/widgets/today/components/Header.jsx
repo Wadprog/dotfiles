@@ -1,16 +1,25 @@
 import { React } from "uebersicht";
 import { Tab } from "../../../lib/components.js";
 import { refresh } from "../actions.js";
-import { doneCount } from "../selectors.js";
+import { doneCount, todayItems } from "../selectors.js";
 
-const ViewTabs = ({ state, dispatch }) => (
-  <React.Fragment>
-    <Tab label={`Today (${doneCount(state)}/${state.picks.length})`} active={state.view === "today"}
-         onClick={() => dispatch({ type: "VIEW", view: "today" })} />
-    <Tab label="Plan" active={state.view === "plan"}
-         onClick={() => dispatch({ type: "VIEW", view: "plan" })} />
-  </React.Fragment>
-);
+const ViewTabs = ({ state, dispatch }) => {
+  const tabs = [
+    { id: "today", label: `Today ${doneCount(state)}/${todayItems(state).length}` },
+    { id: "inbox", label: `Inbox ${state.inbox.length}` },
+    { id: "plan", label: "Plan" },
+    { id: "week", label: "Week" },
+  ];
+
+  return (
+    <React.Fragment>
+      {tabs.map(({ id, label }) => (
+        <Tab key={id} label={label} active={state.view === id}
+             onClick={() => dispatch({ type: "VIEW", view: id })} />
+      ))}
+    </React.Fragment>
+  );
+};
 
 export const Header = ({ state, dispatch }) => (
   <div className="tabs">
@@ -19,9 +28,10 @@ export const Header = ({ state, dispatch }) => (
       : <ViewTabs state={state} dispatch={dispatch} />}
     <div className="icons">
       {!state.showSettings && (
-        <div className="icon" title="Refresh" onClick={() => refresh(dispatch)}>↻</div>
+        <div className={"icon" + (state.refreshing ? " spin" : "")} title="Refresh"
+             onClick={() => refresh(state, dispatch)}>↻</div>
       )}
-      <div className="icon" onClick={() => dispatch({ type: "TOGGLE_SETTINGS" })}>
+      <div className="icon" title="Settings" onClick={() => dispatch({ type: "TOGGLE_SETTINGS" })}>
         {state.showSettings ? "✕" : "⚙︎"}
       </div>
     </div>

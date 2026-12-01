@@ -128,23 +128,42 @@ Desktop widgets for [Übersicht](https://tracesof.net/uebersicht/), stored in `u
 
 - `widgets/github-prs/`: open GitHub PRs to review and your own (uses `gh`)
 - `widgets/calender.jsx`: today's calendar events (uses `icalBuddy`)
-- `widgets/today/`: daily plan from calendar, school deadlines and Linear (uses `icalBuddy`)
+- `widgets/today/`: small GTD system: Today, Inbox, Plan and Week tabs (see below)
 - `lib/`: code shared by the widgets: `settings.js` (font, size, default theme, paths), `theme.js`, `components.js`, `storage.js`
 - `styles/`: CSS (`className`) for the single-file widgets, plus the shared `base.js`; folder widgets keep their own `styles.js`
 - `config/pr-widget.json`: PR widget theme, accent, repo picks and position, linked to `~/.config/pr-widget.json`
 
-**Dependencies** (all in `homebrew/Brewfile`): `ubersicht`, `gh`, `ical-buddy`. The widgets
+**Dependencies** (all in `homebrew/Brewfile`): `ubersicht`, `gh`, `ical-buddy`,
+`reminders-cli` (tap `keith/formulae`) and `jq`. The weekly review also needs [Claude Code](https://claude.com/claude-code). The widgets
 call `/opt/homebrew/bin` directly, so they need an Apple Silicon Mac.
 
 **Install on a new Mac** (`./install.sh` also covers steps 1 and 3), from the repo root:
 
-1. `brew install --cask ubersicht && brew install gh ical-buddy`
+1. `brew install --cask ubersicht && brew install gh jq ical-buddy keith/formulae/reminders-cli`
 2. `gh auth login`
 3. `./scripts/ubersicht-setup.sh`
 4. Open Übersicht, or restart it if it was already running, and allow calendar access when prompted.
 
-For Linear in the today widget, put `LINEAR_API_KEY=...` in `~/.config/today-widget.env`. Keep that
-file and `~/.config/today-widget.json` (your picked tasks) out of this repo.
+#### Today widget (GTD)
+
+Everything syncs through iCloud, so it also shows on your iPhone:
+
+- **Inbox**: the Reminders list `Inbox`. Capture items from the widget or the phone.
+- **Plan**: pick an Inbox item or Linear issue, then a day. It becomes an all-day event in the iCloud
+  calendar `Tasks`, and the reminder is completed.
+- **Today**: today's tasks, unfinished earlier ones and upcoming deadlines (school, Linear, reminders).
+- **Week**: an AI note written by `ubersicht/scripts/weekly-review.sh` every Sunday at 15:00.
+
+The setup script creates `Inbox` and `Tasks` if missing and installs the launchd agent. The school
+calendar name is `SCHOOL_CAL` in `ubersicht/scripts/gtd-data.sh`.
+
+**Linear:** put `LINEAR_API_KEY=...` in `~/.config/today-widget.env` and run `chmod 600` on it.
+
+**Permissions:** click Regenerate in the Week tab once and allow the Calendar and Reminders prompts.
+Scheduled runs need their own permission, and may ask again after a Homebrew upgrade.
+
+**Privacy:** the review sends event, task, reminder and issue titles with their times to Claude, from
+all calendars. Notes, locations and attendees are left out. Never commit `~/.config/today-widget*`.
 
 To add a widget, put `<name>.jsx` or `<name>/index.jsx` in `widgets/`, import shared code from `../lib/`, rerun the
 setup script and restart Übersicht.

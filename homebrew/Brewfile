@@ -3,6 +3,7 @@
 
 # Taps
 tap "homebrew/cask-fonts"
+tap "keith/formulae"
 
 # CLI Tools
 brew "git"
@@ -50,6 +51,7 @@ brew "blender"
 brew "semgrep"
 brew "teamookla/speedtest/speedtest"          # Ookla official speedtest CLI
 brew "herdr"
+brew "keith/formulae/reminders-cli"  # Reminders CLI for the Übersicht today widget
 brew "ical-buddy"       # Calendar CLI for the Übersicht calendar widget
 
 # Fonts

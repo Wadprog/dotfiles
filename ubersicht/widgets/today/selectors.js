@@ -1,16 +1,63 @@
-import { daysUntil, dueLabel } from "./dates.js";
+import { addDays, daysUntil, dayLabel, dueLabel, today } from "./dates.js";
+
+export const isDone = (state, item) =>
+  (item.src === "task" ? state.doneTasks : state.done).includes(item.id);
 
 export const isPicked = (state, id) => state.picks.some((p) => p.id === id);
-export const isDone = (state, id) => state.done.includes(id);
-export const doneCount = (state) => state.picks.filter((p) => isDone(state, p.id)).length;
 
-export const dueSoon = ({ school, leadDays }) =>
-  school
-    .map((item) => ({ ...item, days: daysUntil(item.date) }))
-    .filter(({ days }) => days >= 0 && days <= leadDays);
+// Tasks for today, unfinished ones from earlier days, and anything picked for today.
+export const todayItems = (state) => {
+  const day = today();
+  const tasks = state.tasks.filter((t) => t.date === day || (t.date < day && !isDone(state, t)));
+  return [...tasks, ...state.picks];
+};
 
-export const describe = ({ src, time, date }) => {
-  if (src === "cal") return time ? `Calendar · ${time}` : "Calendar";
-  if (src === "school") return `School · ${dueLabel(daysUntil(date))}`;
-  return "Linear";
+export const doneCount = (state) => todayItems(state).filter((i) => isDone(state, i)).length;
+
+export const tasksOn = (state, day) => state.tasks.filter((t) => t.date === day);
+
+// Overdue reminders, tasks and issues stay visible until they are finished.
+export const deadlines = (state) => {
+  const tasksWithDue = state.tasks
+    .filter((t) => t.due && !isDone(state, t))
+    .map((t) => ({ ...t, date: t.due }));
+  const reminders = state.reminders.filter((r) => !isDone(state, r));
+
+  return [...state.school, ...state.linear, ...reminders, ...tasksWithDue]
+    .filter((i) => i.date)
+    .map((i) => ({ ...i, days: daysUntil(i.date) }))
+    .filter((i) => i.days <= state.leadDays && (i.days >= 0 || i.src !== "school"))
+    .sort((a, b) => a.days - b.days);
+};
+
+export const deadlinesLabel = ({ leadDays }) => {
+  if (leadDays === 0) return "Deadlines · today";
+  const end = dayLabel(addDays(today(), leadDays));
+  return `Deadlines · next ${leadDays} ${leadDays === 1 ? "day" : "days"} (to ${end})`;
+};
+
+const SOURCES = { task: "Task", inbox: "Inbox", linear: "Linear", school: "School" };
+
+export const describe = (item) => {
+  const parts = [SOURCES[item.src] || ""];
+  if (item.src === "task" && item.date < today()) parts.push(`from ${dayLabel(item.date)}`);
+  if (item.src !== "task" && item.date) parts.push(dueLabel(daysUntil(item.date)));
+  return parts.join(" · ");
+};
+
+// The day a Linear issue is already planned for, if any.
+export const scheduledDay = (state, item) => {
+  const task = item.url && state.tasks.find((t) => t.url === item.url && !isDone(state, t));
+  return task ? task.date : "";
+};
+
+const FAILURES = {
+  school: "your school calendar", tasks: "your Tasks calendar", reminders: "Reminders", linear: "Linear",
+};
+
+export const noticeFor = ({ notice, failed }) => {
+  if (notice) return notice;
+  if (failed.includes("all")) return "Couldn't refresh. Try ↻ in a bit.";
+  if (failed.length > 0) return `Couldn't reach ${failed.map((f) => FAILURES[f]).join(", ")}. Try ↻ in a bit.`;
+  return "";
 };

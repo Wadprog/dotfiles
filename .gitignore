@@ -46,3 +46,8 @@ Brewfile.lock.json
 
 # VS Code - Generated from template
 vscode/settings.json
+
+# Übersicht widget secrets and personal data (kept in ~/.config)
+today-widget.env
+today-widget.json
+today-widget-review.*
