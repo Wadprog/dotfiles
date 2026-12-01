@@ -161,7 +161,6 @@
     "tailwindCSS.experimental.configFile": null,
     "editor.fontWeight": "400",
     "workbench.activityBar.location": "hidden",
-    "workbench.statusBar.visible": false,
     "workbench.editor.tabsLocation": "bottom",
     "editor.inlineSuggest.suppressSuggestions": true,
     "codesnap.backgroundColor": "#FFC540",
@@ -206,10 +205,14 @@
     "git.autofetch": true,
     "cSpell.userWords": [
         "chatbubble",
+        "Rigidbody",
         "viewability"
     ],
     "typescript.updateImportsOnFileMove.enabled": "always",
     "gitlens.views.commitDetails.files.layout": "tree",
     "js/ts.updateImportsOnFileMove.enabled": "always",
-    "redhat.telemetry.enabled": true
+    "redhat.telemetry.enabled": true,
+    "window.autoDetectColorScheme": false,
+    "workbench.statusBar.visible": false,
+    "workbench.editor.empty.hint": "hidden"
 }
