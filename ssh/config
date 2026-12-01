@@ -24,3 +24,6 @@ Host *
   AddKeysToAgent yes
   UseKeychain yes
   IdentityFile ~/.ssh/id_ed25519
+
+# Private hosts, not in git. Ignored if the file is missing.
+Include ~/.ssh/config.local

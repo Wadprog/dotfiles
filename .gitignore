@@ -51,3 +51,6 @@ vscode/settings.json
 today-widget.env
 today-widget.json
 today-widget-review.*
+
+# Private SSH hosts, linked to ~/.ssh/config.local
+ssh/config.local
