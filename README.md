@@ -129,7 +129,7 @@ Desktop widgets for [Übersicht](https://tracesof.net/uebersicht/), stored in `u
 - `widgets/github-prs/`: open GitHub PRs to review and your own (uses `gh`)
 - `widgets/calender.jsx`: today's calendar events (uses `icalBuddy`)
 - `widgets/today/`: small GTD system: Today, Inbox, Plan and Week tabs (see below)
-- `lib/`: code shared by the widgets: `settings.js` (font, size, default theme, paths), `theme.js`, `components.js`, `storage.js`
+- `lib/`: code shared by the widgets: `settings.js` (font, size, default theme, paths), `theme.js`, `components.js`, `storage.js`, `card.js` and `position.js` (drag to move)
 - `styles/`: CSS (`className`) for the single-file widgets, plus the shared `base.js`; folder widgets keep their own `styles.js`
 - `config/pr-widget.json`: PR widget theme, accent, repo picks and position, linked to `~/.config/pr-widget.json`
 
@@ -167,7 +167,8 @@ Scheduled runs need their own permission, and may ask again after a Homebrew upg
 all calendars. Notes, locations and attendees are left out. The widget itself shows the notes of Inbox items only. Never commit `~/.config/today-widget*`.
 
 To add a widget, put `<name>.jsx` or `<name>/index.jsx` in `widgets/`, import shared code from `../lib/`, rerun the
-setup script and restart Übersicht.
+setup script and restart Übersicht. Wrap the content in `<Card settings={state} onMove={...}>` to get the theme,
+the position and the ⠿ drag grip.
 
 The setup script is safe to rerun. It backs up existing files with a
 `.backup.YYYYMMDD_HHMMSS` suffix before linking. Saving settings in the PR widget

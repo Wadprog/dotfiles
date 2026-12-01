@@ -1,5 +1,5 @@
 import { React } from "uebersicht";
-import { cardStyle } from "../../lib/theme.js";
+import { Card } from "../../lib/card.js";
 import { Header } from "./components/Header.jsx";
 import { InboxPanel } from "./components/InboxPanel.jsx";
 import { InboxView } from "./components/InboxView.jsx";
@@ -17,11 +17,11 @@ export const render = (state, dispatch) => {
 
   return (
     <React.Fragment>
-      <div className="card" style={cardStyle(state)}>
+      <Card settings={state} onMove={state.loaded && ((position) => dispatch({ type: "MOVED", ...position }))}>
         <Header state={state} dispatch={dispatch} />
         {notice && <div className="notice">{notice}</div>}
         <View state={state} dispatch={dispatch} />
-      </div>
+      </Card>
       {state.panelOpen && <InboxPanel state={state} dispatch={dispatch} />}
     </React.Fragment>
   );

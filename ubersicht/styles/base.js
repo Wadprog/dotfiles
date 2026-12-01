@@ -47,4 +47,11 @@ export const baseStyles = `
   .ctl .val { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
   .nudge { width: 22px; height: 22px; border-radius: 6px; cursor: pointer; text-align: center;
            line-height: 22px; background: var(--surface0); color: var(--text); }
+  .grip { position: absolute; top: 2px; right: 6px; padding: 1px 4px; font-size: 12px; line-height: 1;
+          color: var(--subtext); cursor: grab; user-select: none; -webkit-user-select: none; }
+  /* Covers the screen during a drag so the cursor and mouse events don't depend on what is below. */
+  .drag-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 20;
+                pointer-events: auto; cursor: grabbing; }
+  .ghost { position: absolute; box-sizing: border-box; border: 2px dashed var(--accent);
+           border-radius: 20px; background: var(--surface0); opacity: 0.6; }
 `;

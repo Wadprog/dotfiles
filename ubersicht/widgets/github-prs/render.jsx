@@ -1,4 +1,5 @@
-import { cardStyle } from "../../lib/theme.js";
+import { Card } from "../../lib/card.js";
+import { move } from "./actions.js";
 import { Header } from "./components/Header.jsx";
 import { PrList } from "./components/PrList.jsx";
 import { SettingsPanel } from "./components/SettingsPanel.jsx";
@@ -10,11 +11,11 @@ export const render = (state, dispatch) => {
   const prs = (state.mode === "review" ? review : mine).slice(0, MAX_ITEMS);
 
   return (
-    <div className="card" style={cardStyle(state)}>
+    <Card settings={state} onMove={state.loaded && ((position) => move(state, dispatch, position))}>
       <Header state={state} dispatch={dispatch} reviewCount={review.length} mineCount={mine.length} />
       {state.showSettings
         ? <SettingsPanel state={state} dispatch={dispatch} />
         : <PrList prs={prs} errKind={state.errKind} />}
-    </div>
+    </Card>
   );
 };

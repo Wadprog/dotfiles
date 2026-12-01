@@ -126,6 +126,7 @@ export const updateState = (e, prev) => {
       const key = e.item.src === "task" ? "doneTasks" : "done";
       return withPersist({ ...prev, [key]: toggle(prev[key], e.item.id) });
     }
+    case "MOVED": return withPersist({ ...prev, x: e.x, y: e.y });
     case "SET": return withPersist({ ...prev, [e.key]: e.value });
 
     case "REVIEW_STARTED": return { ...prev, reviewStatus: "running" };
