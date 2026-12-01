@@ -1,5 +1,6 @@
 import { addDays, isoDay, today } from "./dates.js";
 import { INBOX_LIST } from "./config.js";
+import { splitNotes } from "./notes.js";
 
 const HEADER = /^##(SCHOOL|TASKS|REMINDERS|LINEAR|STATUS|REVIEW|CFG|END)$/;
 
@@ -42,6 +43,7 @@ const parseReminders = (lines) =>
   JSON.parse(text(lines)).map((r) => ({
     id: "inbox:" + r.externalId, src: "inbox", title: r.title, list: r.list,
     externalId: r.externalId, date: r.dueDate ? isoDay(new Date(r.dueDate)) : "",
+    ...splitNotes(r.notes),
   }));
 
 const parseLinear = (lines) =>

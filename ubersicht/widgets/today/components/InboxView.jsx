@@ -24,7 +24,10 @@ const CaptureForm = ({ state, dispatch }) => {
 export const InboxView = ({ state, dispatch }) => (
   <div>
     <CaptureForm state={state} dispatch={dispatch} />
-    <div className="section">Inbox</div>
+    <div className="inbox-head">
+      <div className="section">Inbox</div>
+      <div className="chip" title="Open the large panel" onClick={() => dispatch({ type: "OPEN_PANEL" })}>Expand ⤢</div>
+    </div>
     <div className="scroll">
       {state.inbox.length === 0 && <div className="empty">Inbox zero 🎉</div>}
       {state.inbox.map((item) => (

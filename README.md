@@ -148,7 +148,8 @@ call `/opt/homebrew/bin` directly, so they need an Apple Silicon Mac.
 
 Everything syncs through iCloud, so it also shows on your iPhone:
 
-- **Inbox**: the Reminders list `Inbox`. Capture items from the widget or the phone.
+- **Inbox**: the Reminders list `Inbox`. Capture items from the widget or the phone. **Expand** opens a
+  large panel with notes, due date and tag (saved as a last `#tag` line), and complete, delete and open buttons.
 - **Plan**: pick an Inbox item or Linear issue, then a day. It becomes an all-day event in the iCloud
   calendar `Tasks`, and the reminder is completed.
 - **Today**: today's tasks, unfinished earlier ones and upcoming deadlines (school, Linear, reminders).
@@ -163,7 +164,7 @@ calendar name is `SCHOOL_CAL` in `ubersicht/scripts/gtd-data.sh`.
 Scheduled runs need their own permission, and may ask again after a Homebrew upgrade.
 
 **Privacy:** the review sends event, task, reminder and issue titles with their times to Claude, from
-all calendars. Notes, locations and attendees are left out. Never commit `~/.config/today-widget*`.
+all calendars. Notes, locations and attendees are left out. The widget itself shows the notes of Inbox items only. Never commit `~/.config/today-widget*`.
 
 To add a widget, put `<name>.jsx` or `<name>/index.jsx` in `widgets/`, import shared code from `../lib/`, rerun the
 setup script and restart Übersicht.

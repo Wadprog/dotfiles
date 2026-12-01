@@ -34,9 +34,10 @@ limit icalBuddy -nc -nrd -b '' -iep title,datetime -ps '|~|' -df '%Y-%m-%d' -tf 
 echo "##TASKS"
 limit osascript -l JavaScript "$SCRIPT_DIR/gtd.js" tasks "$(date -v-30d +%F)" "$(date -v+14d +%F)"
 echo "##REMINDERS"
-# Notes can hold private text, so only the fields in use leave this script
+# Notes can hold private text, so they are only included for Inbox items, which
+# the widget shows. weekly-review.sh never passes them on.
 reminders="$(limit reminders show-all --format json)"
-printf '%s' "$reminders" | jq -c 'map({externalId, list, title, dueDate})' 2>/dev/null || echo "error: $reminders"
+printf '%s' "$reminders" | jq -c 'map({externalId, list, title, dueDate} + if .list == "Inbox" then {notes} else {} end)' 2>/dev/null || echo "error: $reminders"
 echo; echo "##LINEAR"
 linear_issues
 echo

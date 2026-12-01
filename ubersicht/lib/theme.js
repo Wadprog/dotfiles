@@ -15,15 +15,19 @@ export const FLAVOR_LABELS = { latte: "Latte", frappe: "Frappé", macchiato: "Ma
 
 export const palette = (flavor) => FLAVORS[flavor] || FLAVORS[DEFAULT_FLAVOR];
 
-// Inline style for a .card: its position plus the CSS variables used in styles.js.
-export const cardStyle = ({ flavor, accent, x, y }) => {
+// The CSS variables used in styles.js, as an inline style.
+export const themeVars = ({ flavor, accent }) => {
   const p = palette(flavor);
   return {
-    left: x + "px", bottom: y + "px",
     "--base": p.base, "--base-a": p.base + "d9", "--surface0": p.surface0, "--surface1": p.surface1,
     "--text": p.text, "--subtext": p.subtext, "--accent": p.accents[accent] || p.accents[DEFAULT_ACCENT],
   };
 };
+
+// Inline style for a .card: its position plus the theme.
+export const cardStyle = (settings) => ({
+  left: settings.x + "px", bottom: settings.y + "px", ...themeVars(settings),
+});
 
 export const maxX = () => Math.max(0, window.innerWidth - CARD_WIDTH);
 export const maxY = () => Math.max(0, window.innerHeight - 100);

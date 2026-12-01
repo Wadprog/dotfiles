@@ -1,5 +1,7 @@
+import { React } from "uebersicht";
 import { cardStyle } from "../../lib/theme.js";
 import { Header } from "./components/Header.jsx";
+import { InboxPanel } from "./components/InboxPanel.jsx";
 import { InboxView } from "./components/InboxView.jsx";
 import { PlanView } from "./components/PlanView.jsx";
 import { SettingsPanel } from "./components/SettingsPanel.jsx";
@@ -14,10 +16,13 @@ export const render = (state, dispatch) => {
   const notice = noticeFor(state);
 
   return (
-    <div className="card" style={cardStyle(state)}>
-      <Header state={state} dispatch={dispatch} />
-      {notice && <div className="notice">{notice}</div>}
-      <View state={state} dispatch={dispatch} />
-    </div>
+    <React.Fragment>
+      <div className="card" style={cardStyle(state)}>
+        <Header state={state} dispatch={dispatch} />
+        {notice && <div className="notice">{notice}</div>}
+        <View state={state} dispatch={dispatch} />
+      </div>
+      {state.panelOpen && <InboxPanel state={state} dispatch={dispatch} />}
+    </React.Fragment>
   );
 };

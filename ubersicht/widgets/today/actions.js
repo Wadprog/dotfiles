@@ -1,22 +1,15 @@
 import { run } from "uebersicht";
 import { command } from "./command.js";
-import { GTD, INBOX_LIST, REMINDERS, REVIEW_AGENT, REVIEW_STATUS } from "./config.js";
+import { GTD, REVIEW_AGENT, REVIEW_STATUS } from "./config.js";
+import { joinNotes } from "./notes.js";
+import {
+  addReminder, completeReminder, deleteReminder, showInbox, showReminder, uncompleteReminder,
+} from "./reminders.js";
 import { isDone } from "./selectors.js";
+import { exec, quote } from "./shell.js";
 
-const OK = "__gtd_ok__";
 const POLL_MS = 5000;
 const MAX_POLLS = 60;
-
-const quote = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
-
-// Übersicht resolves run() even when the command fails, so success is
-// confirmed with a marker that is only printed after exit code 0.
-const exec = (cmd) =>
-  run(`{ ${cmd} ; } 2>&1 && echo ${OK}`).then((output) => {
-    const trimmed = output.trim();
-    if (!trimmed.endsWith(OK)) throw new Error(trimmed);
-    return trimmed.slice(0, -OK.length).trim();
-  });
 
 const load = (dispatch) =>
   run(command)
@@ -29,19 +22,69 @@ export const refresh = (state, dispatch) => {
   load(dispatch);
 };
 
-const setReminder = (verb, id) => exec(`${REMINDERS} ${verb} ${quote(INBOX_LIST)} ${quote(id)}`);
-
 export const capture = (state, dispatch) => {
   const title = state.draft.trim();
   if (!title || state.busy) return;
-  const due = state.draftDue ? ` --due-date ${quote(state.draftDue)}` : "";
   dispatch({ type: "BUSY" });
-  exec(`${REMINDERS} add ${quote(INBOX_LIST)}${due} -- ${quote(title)}`)
+  addReminder({ title, due: state.draftDue })
     .then(() => {
       dispatch({ type: "ADDED" });
       load(dispatch);
     })
     .catch(() => dispatch({ type: "FAILED", message: "Couldn't add that to your Inbox. Try again in a bit." }));
+};
+
+export const captureFull = (state, dispatch) => {
+  const { title, notes, due, tag } = state.form;
+  if (!title.trim() || state.busy) return;
+  dispatch({ type: "BUSY" });
+  addReminder({ title: title.trim(), notes: joinNotes(notes, tag), due })
+    .then(() => {
+      dispatch({ type: "SAVED" });
+      load(dispatch);
+    })
+    .catch(() => dispatch({ type: "FAILED", message: "Couldn't add that to your Inbox. Try again in a bit." }));
+};
+
+export const completeItem = (state, dispatch, item) => {
+  if (state.busy) return;
+  dispatch({ type: "BUSY" });
+  completeReminder(item.externalId)
+    .then(() => {
+      dispatch({ type: "COMPLETED", id: item.id });
+      load(dispatch);
+    })
+    .catch(() => dispatch({ type: "FAILED", message: "Couldn't complete the reminder. Try ↻ in a bit." }));
+};
+
+// Deleting can't be undone, so the first click only asks.
+export const deleteItem = (state, dispatch, item) => {
+  if (state.busy) return;
+  if (state.confirmDelete !== item.id) {
+    dispatch({ type: "CONFIRM_DELETE", id: item.id });
+    return;
+  }
+  dispatch({ type: "BUSY" });
+  deleteReminder(item.externalId)
+    .then(() => {
+      dispatch({ type: "DELETED", id: item.id });
+      load(dispatch);
+    })
+    .catch(() => dispatch({ type: "FAILED", message: "Couldn't delete the reminder. Try ↻ in a bit." }));
+};
+
+export const openItem = (state, dispatch, item) => {
+  if (state.busy) return;
+  dispatch({ type: "BUSY" });
+  showReminder(item.externalId)
+    .then(() => dispatch({ type: "IDLE" }))
+    .catch(() =>
+      showInbox()
+        .then(() => dispatch({ type: "FAILED", message: "Couldn't find that reminder, so I opened your Inbox list." }))
+        .catch(() => dispatch({
+          type: "FAILED",
+          message: "Couldn't open Reminders. Allow Übersicht in System Settings > Privacy & Security > Automation.",
+        })));
 };
 
 export const schedule = (state, dispatch, item, day) => {
@@ -52,7 +95,7 @@ export const schedule = (state, dispatch, item, day) => {
     .then((output) => {
       dispatch({ type: "SCHEDULED", item, task: JSON.parse(output) });
       if (item.src !== "inbox") return;
-      setReminder("complete", item.externalId).catch(() =>
+      completeReminder(item.externalId).catch(() =>
         dispatch({ type: "FAILED", message: "Scheduled, but the reminder is still open. Complete it in Reminders." }));
     })
     .catch(() => dispatch({ type: "FAILED", message: "Couldn't schedule that. Try again in a bit." }));
@@ -60,13 +103,13 @@ export const schedule = (state, dispatch, item, day) => {
 
 export const toggleDone = (state, dispatch, item) => {
   if (state.busy) return;
-  const verb = isDone(state, item) ? "uncomplete" : "complete";
+  const update = isDone(state, item) ? uncompleteReminder : completeReminder;
   if (item.src !== "inbox") {
     dispatch({ type: "DONE", item });
     return;
   }
   dispatch({ type: "BUSY" });
-  setReminder(verb, item.externalId)
+  update(item.externalId)
     .then(() => {
       dispatch({ type: "DONE", item });
       dispatch({ type: "IDLE" });

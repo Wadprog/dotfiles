@@ -3,6 +3,8 @@ import { today } from "./dates.js";
 import { parseOutput } from "./parse.js";
 import { persist } from "./storage.js";
 
+const EMPTY_FORM = { title: "", notes: "", due: "", tag: "" };
+
 export const initialState = {
   loaded: false, view: "today", showSettings: false, refreshing: false,
   school: [], tasks: [], reminders: [], inbox: [], linear: [], linearOn: false,
@@ -13,6 +15,8 @@ export const initialState = {
   done: [],         // finished picks, cleared every day
   doneTasks: [],    // finished Tasks events, kept so they don't roll over
   draft: "", draftDue: "",
+  panelOpen: false, expandedItem: "", confirmDelete: "",
+  form: EMPTY_FORM, // the panel's capture form
   planning: "", weekOffset: 0,
   review: { generated: "", body: "" }, reviewStatus: "",
   leadDays: 3, flavor: DEFAULT_FLAVOR, accent: DEFAULT_ACCENT, x: 20, y: 420,
@@ -59,6 +63,16 @@ const applyOutput = (e, prev) => {
   return { ...next, ...items, failed, review, reviewStatus };
 };
 
+// Notes are private, so they are never written to disk with a pick.
+const toPick = ({ notes, tag, ...item }) => item;
+
+const without = (items, id) => items.filter((i) => i.id !== id);
+
+const removeItem = (state, id) => ({
+  ...state, busy: false, confirmDelete: "", expandedItem: "",
+  inbox: without(state.inbox, id), reminders: without(state.reminders, id),
+});
+
 const withPersist = (next) => {
   persist(next);
   return next;
@@ -86,11 +100,26 @@ export const updateState = (e, prev) => {
         picks: prev.picks.filter((p) => p.id !== e.item.id),
       });
 
+    case "OPEN_PANEL": return { ...prev, panelOpen: true, notice: "" };
+    case "CLOSE_PANEL": return { ...prev, panelOpen: false, confirmDelete: "", notice: "" };
+    case "FORM": return { ...prev, form: { ...prev.form, [e.key]: e.value } };
+    case "SAVED": return { ...prev, busy: false, form: EMPTY_FORM };
+    case "EXPAND_ITEM":
+      return { ...prev, confirmDelete: "", expandedItem: prev.expandedItem === e.id ? "" : e.id };
+    case "CONFIRM_DELETE": return { ...prev, confirmDelete: e.id, notice: "" };
+    case "COMPLETED": {
+      const next = removeItem(prev, e.id);
+      const picked = prev.picks.some((p) => p.id === e.id) && !prev.done.includes(e.id);
+      return picked ? withPersist({ ...next, done: [...prev.done, e.id] }) : next;
+    }
+    case "DELETED":
+      return withPersist({ ...removeItem(prev, e.id), picks: without(prev.picks, e.id) });
+
     case "PICK": {
       const has = prev.picks.some((p) => p.id === e.item.id);
       return withPersist({
         ...prev, planning: "",
-        picks: has ? prev.picks.filter((p) => p.id !== e.item.id) : [...prev.picks, e.item],
+        picks: has ? prev.picks.filter((p) => p.id !== e.item.id) : [...prev.picks, toPick(e.item)],
       });
     }
     case "DONE": {
