@@ -50,6 +50,7 @@ brew "blender"
 brew "semgrep"
 brew "teamookla/speedtest/speedtest"          # Ookla official speedtest CLI
 brew "herdr"
+brew "ical-buddy"       # Calendar CLI for the Übersicht calendar widget
 
 # Fonts
 cask "font-fira-code-nerd-font"

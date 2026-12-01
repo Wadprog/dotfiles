@@ -122,6 +122,28 @@ Custom terminal configuration featuring:
 - MesloLGS Nerd Font
 - Optimized padding and appearance
 
+### Übersicht widgets
+
+Desktop widgets for [Übersicht](https://tracesof.net/uebersicht/), stored in `ubersicht/`:
+
+- `widgets/github-prs.jsx`: open GitHub PRs to review and your own (uses `gh`)
+- `widgets/calender.jsx`: today's calendar events (uses `icalBuddy`)
+- `config/pr-widget.json`: PR widget theme, accent, repo picks and position, linked to `~/.config/pr-widget.json`
+
+**Dependencies** (all in `homebrew/Brewfile`): `ubersicht`, `gh`, `ical-buddy`. The widgets
+call `/opt/homebrew/bin` directly, so they need an Apple Silicon Mac.
+
+**Install on a new Mac** (`./install.sh` also covers steps 1 and 3), from the repo root:
+
+1. `brew install --cask ubersicht && brew install gh ical-buddy`
+2. `gh auth login`
+3. `./scripts/ubersicht-setup.sh`
+4. Open Übersicht, or restart it if it was already running, and allow calendar access when prompted.
+
+The setup script is safe to rerun. It backs up existing files with a
+`.backup.YYYYMMDD_HHMMSS` suffix before linking. Saving settings in the PR widget
+edits `ubersicht/config/pr-widget.json` in this repo. If you move the repo, rerun the script.
+
 ## Optional: macOS System Preferences
 
 To configure macOS system preferences (UI/UX, Finder, Dock, etc.), run:

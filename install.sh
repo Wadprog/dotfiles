@@ -64,4 +64,12 @@ if [[ "$overwrite_dotfiles" == "y" ]]; then
 fi
 ./scripts/symlink.sh --create
 
+printf "\n"
+info "===================="
+info "Übersicht Widgets"
+info "===================="
+
+chmod +x ./scripts/ubersicht-setup.sh
+./scripts/ubersicht-setup.sh
+
 success "Dotfiles installation completed!"
