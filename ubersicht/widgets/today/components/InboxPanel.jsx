@@ -1,4 +1,5 @@
 import { React } from "uebersicht";
+import { Notice } from "../../../lib/components.js";
 import { noticeFor } from "../selectors.js";
 import { PanelForm } from "./PanelForm.jsx";
 import { PanelItem } from "./PanelItem.jsx";
@@ -28,11 +29,11 @@ export class InboxPanel extends React.Component {
               <div className="icon" title="Close (Esc)" onClick={this.close}>✕</div>
             </div>
           </div>
-          {notice && <div className="notice">{notice}</div>}
+          {notice && <Notice {...notice} />}
           <div className="panel-body">
             <PanelForm state={state} dispatch={dispatch} />
             <div className="panel-list">
-              {state.inbox.length === 0 && <div className="empty">Inbox zero 🎉</div>}
+              {state.inbox.length === 0 && <div className="empty text-success">Inbox zero 🎉</div>}
               {state.inbox.map((item) => (
                 <PanelItem key={item.id} item={item} state={state} dispatch={dispatch} />
               ))}

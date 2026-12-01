@@ -1,4 +1,5 @@
 import { Card } from "../../lib/card.js";
+import { Notice } from "../../lib/components.js";
 import { Header } from "./components/Header.jsx";
 import { InboxPanel } from "./components/InboxPanel.jsx";
 import { InboxView } from "./components/InboxView.jsx";
@@ -24,7 +25,7 @@ export const render = (state, dispatch) => {
     <Card position={state} {...whenLoaded}
           overlay={state.panelOpen && <InboxPanel state={state} dispatch={dispatch} />}>
       <Header state={state} dispatch={dispatch} />
-      {notice && <div className="notice">{notice}</div>}
+      {notice && <Notice {...notice} />}
       <View state={state} dispatch={dispatch} />
     </Card>
   );

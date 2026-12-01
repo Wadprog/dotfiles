@@ -21,6 +21,9 @@ export const dueLabel = (d) =>
   d === 1 ? "due tomorrow" :
   `due in ${d} days`;
 
+// The color class for a deadline: danger up to today, warning for tomorrow.
+export const dueColor = (d) => (d <= 0 ? " text-danger" : d === 1 ? " text-warning" : "");
+
 // Monday to Sunday. On Sundays "this week" is nearly over, so plan the next one.
 export const weekDays = (offset) => {
   const day = today();

@@ -1,4 +1,4 @@
-import { addDays, daysUntil, dayLabel, dueLabel, today } from "./dates.js";
+import { addDays, daysUntil, dayLabel, dueColor, dueLabel, today } from "./dates.js";
 
 export const isDone = (state, item) =>
   (item.src === "task" ? state.doneTasks : state.done).includes(item.id);
@@ -45,6 +45,11 @@ export const describe = (item) => {
   return parts.join(" · ");
 };
 
+export const describeColor = (item) => {
+  if (item.src === "task") return item.date < today() ? " text-warning" : "";
+  return item.date ? dueColor(daysUntil(item.date)) : "";
+};
+
 // The day a Linear issue is already planned for, if any.
 export const scheduledDay = (state, item) => {
   const task = item.url && state.tasks.find((t) => t.url === item.url && !isDone(state, t));
@@ -55,9 +60,13 @@ const FAILURES = {
   school: "your school calendar", tasks: "your Tasks calendar", reminders: "Reminders", linear: "Linear",
 };
 
-export const noticeFor = ({ notice, failed }) => {
-  if (notice) return notice;
-  if (failed.includes("all")) return "Couldn't refresh. Try ↻ in a bit.";
-  if (failed.length > 0) return `Couldn't reach ${failed.map((f) => FAILURES[f]).join(", ")}. Try ↻ in a bit.`;
-  return "";
+// Failed actions are more serious than a source that will be retried.
+export const noticeFor = ({ notice, noticeLevel, failed }) => {
+  if (notice) return { level: noticeLevel, text: notice };
+  if (failed.includes("all")) return { level: "warning", text: "Couldn't refresh. Try ↻ in a bit." };
+  if (failed.length > 0) {
+    const sources = failed.map((f) => FAILURES[f]).join(", ");
+    return { level: "warning", text: `Couldn't reach ${sources}. Try ↻ in a bit.` };
+  }
+  return null;
 };

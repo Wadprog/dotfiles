@@ -1,5 +1,5 @@
 import { completeItem, deleteItem, openItem } from "../actions.js";
-import { daysUntil, dueLabel } from "../dates.js";
+import { daysUntil, dueColor, dueLabel } from "../dates.js";
 import { preview } from "../notes.js";
 
 const Actions = ({ item, state, dispatch }) => {
@@ -8,7 +8,7 @@ const Actions = ({ item, state, dispatch }) => {
   return (
     <div className="item-actions">
       <div className="chip" onClick={() => openItem(state, dispatch, item)}>Open in Reminders</div>
-      <div className="chip" onClick={() => completeItem(state, dispatch, item)}>Complete</div>
+      <div className="chip complete" onClick={() => completeItem(state, dispatch, item)}>Complete</div>
       <div className={"chip" + (confirming ? " active" : "")} onClick={() => deleteItem(state, dispatch, item)}>
         {confirming ? "Delete?" : "Delete"}
       </div>
@@ -23,8 +23,8 @@ export const PanelItem = ({ item, state, dispatch }) => {
     <div className="item">
       <div className="item-head" onClick={() => dispatch({ type: "EXPAND_ITEM", id: item.id })}>
         <div className="item-title">{item.title}</div>
-        {item.tag && <div className="m">#{item.tag}</div>}
-        {item.date && <div className="m">{dueLabel(daysUntil(item.date))}</div>}
+        {item.tag && <div className="m text-info">#{item.tag}</div>}
+        {item.date && <div className={"m" + dueColor(daysUntil(item.date))}>{dueLabel(daysUntil(item.date))}</div>}
       </div>
       {item.notes && (
         <div className={"item-notes" + (expanded ? " full" : "")}

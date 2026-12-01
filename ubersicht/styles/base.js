@@ -65,4 +65,16 @@ export const baseStyles = `
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
   .menu-item { height: 32px; line-height: 32px; padding: 0 10px; border-radius: 6px; cursor: pointer; }
   .menu-item:hover { background: var(--accent); color: var(--base); }
+  .color-row { display: flex; align-items: center; margin: 6px 0; }
+  .color-label { width: 68px; flex: none; }
+  .color-row .swatches { gap: 5px; flex-wrap: nowrap; }
+  .notice { font-size: 12px; color: var(--text); background: var(--surface0);
+            border-left: 3px solid var(--subtext); border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
+  .notice.danger { border-left-color: var(--danger); }
+  .notice.warning { border-left-color: var(--warning); }
+  /* Utilities, so they win over any widget rule. */
+  .text-danger { color: var(--danger) !important; }
+  .text-warning { color: var(--warning) !important; }
+  .text-success { color: var(--success) !important; }
+  .text-info { color: var(--info) !important; }
 `;

@@ -2,7 +2,7 @@ import { React } from "uebersicht";
 import { Chip } from "../../../lib/components.js";
 import { schedule } from "../actions.js";
 import { dayLabel, today, weekDays } from "../dates.js";
-import { describe, isDone, isPicked, scheduledDay, tasksOn } from "../selectors.js";
+import { describe, describeColor, isDone, isPicked, scheduledDay, tasksOn } from "../selectors.js";
 
 const DayButtons = ({ item, days, state, dispatch }) => (
   <div className="chips days">
@@ -20,7 +20,10 @@ const PlanItem = ({ item, days, state, dispatch }) => (
       <div className="txt">
         <div className="t">{isPicked(state, item.id) ? "✓ " : ""}{item.title}</div>
         <div className="m">
-          {describe(item)}{scheduledDay(state, item) ? ` · on ${dayLabel(scheduledDay(state, item))}` : ""}
+          <span className={describeColor(item)}>{describe(item)}</span>
+          {scheduledDay(state, item) && (
+            <span className="text-info"> · on {dayLabel(scheduledDay(state, item))}</span>
+          )}
         </div>
       </div>
     </div>
@@ -28,10 +31,10 @@ const PlanItem = ({ item, days, state, dispatch }) => (
   </div>
 );
 
-const PlanSection = ({ title, items, emptyText, ...rest }) => (
+const PlanSection = ({ title, items, emptyText, emptyColor = "", ...rest }) => (
   <React.Fragment>
     <div className="section">{title}</div>
-    {items.length === 0 && <div className="empty">{emptyText}</div>}
+    {items.length === 0 && <div className={"empty" + emptyColor}>{emptyText}</div>}
     {items.map((item) => <PlanItem key={item.id} item={item} {...rest} />)}
   </React.Fragment>
 );
@@ -66,7 +69,7 @@ export const PlanView = ({ state, dispatch }) => {
         ))}
       </div>
       <div className="scroll">
-        <PlanSection title="Inbox" items={state.inbox} emptyText="Inbox zero 🎉" {...shared} />
+        <PlanSection title="Inbox" items={state.inbox} emptyText="Inbox zero 🎉" emptyColor=" text-success" {...shared} />
         <PlanSection title="Linear" items={state.linear}
                      emptyText={state.linearOn ? "No open issues" : "Add your Linear API key to ~/.config/today-widget.env"}
                      {...shared} />

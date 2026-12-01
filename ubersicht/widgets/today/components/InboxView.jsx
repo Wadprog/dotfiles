@@ -1,6 +1,6 @@
 import { capture } from "../actions.js";
 import { today } from "../dates.js";
-import { describe } from "../selectors.js";
+import { describe, describeColor } from "../selectors.js";
 
 const CaptureForm = ({ state, dispatch }) => {
   const set = (key) => (e) => dispatch({ type: "DRAFT", key, value: e.target.value });
@@ -29,11 +29,11 @@ export const InboxView = ({ state, dispatch }) => (
       <div className="chip" title="Open the large panel" onClick={() => dispatch({ type: "OPEN_PANEL" })}>Expand ⤢</div>
     </div>
     <div className="scroll">
-      {state.inbox.length === 0 && <div className="empty">Inbox zero 🎉</div>}
+      {state.inbox.length === 0 && <div className="empty text-success">Inbox zero 🎉</div>}
       {state.inbox.map((item) => (
         <div className="due" key={item.id}>
           <div className="t">{item.title}</div>
-          <div className="m">{item.date ? describe(item).replace("Inbox · ", "") : ""}</div>
+          <div className={"m" + describeColor(item)}>{item.date ? describe(item).replace("Inbox · ", "") : ""}</div>
         </div>
       ))}
     </div>

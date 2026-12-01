@@ -1,3 +1,4 @@
+import { Notice } from "../../../lib/components.js";
 import { regenerate } from "../actions.js";
 
 // Enough markdown for the review: bullets and **bold**. React escapes the text.
@@ -18,7 +19,7 @@ export const WeekView = ({ state, dispatch }) => {
   return (
     <div>
       <div className="section">{review.generated ? `Generated ${review.generated}` : "Weekly review"}</div>
-      {error && <div className="notice">{error}</div>}
+      {error && <Notice level="danger" text={error} />}
       <div className="scroll">
         {lines.length === 0 && <div className="empty">No review yet. One is written every Sunday at 3 p.m.</div>}
         {lines.map((text, i) => <Line key={i} text={text} />)}

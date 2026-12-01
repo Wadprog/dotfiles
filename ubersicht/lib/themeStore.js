@@ -1,7 +1,7 @@
 import { run } from "uebersicht";
-import { DEFAULT_ACCENT, DEFAULT_FLAVOR, configPath } from "./settings.js";
+import { configPath } from "./settings.js";
 import { saveConfig } from "./storage.js";
-import { FLAVORS } from "./theme.js";
+import { cleanTheme } from "./theme.js";
 
 const FILE = configPath("ubersicht-theme.json");
 const EVENT = "ubersicht-theme";
@@ -10,18 +10,12 @@ const EVENT = "ubersicht-theme";
 // so the channel reaches the others.
 const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(EVENT) : null;
 
-export const DEFAULT_THEME = { flavor: DEFAULT_FLAVOR, accent: DEFAULT_ACCENT };
-
-const clean = (theme) => {
-  const { flavor, accent } = theme || {};
-  const known = FLAVORS[flavor] ? flavor : DEFAULT_FLAVOR;
-  return { flavor: known, accent: FLAVORS[known].accents[accent] ? accent : DEFAULT_ACCENT };
-};
+export const DEFAULT_THEME = cleanTheme(null);
 
 // Resolves to null when there is no readable theme file.
 export const loadTheme = () =>
   run(`cat "${FILE}" 2>/dev/null`)
-    .then((output) => clean(JSON.parse(output)))
+    .then((output) => cleanTheme(JSON.parse(output)))
     .catch(() => null);
 
 export const saveTheme = (theme) => {
@@ -32,8 +26,8 @@ export const saveTheme = (theme) => {
 
 // Calls back with every theme change, and returns a function to stop.
 export const onThemeChange = (callback) => {
-  const onEvent = (e) => callback(clean(e.detail));
-  const onMessage = (e) => callback(clean(e.data));
+  const onEvent = (e) => callback(cleanTheme(e.detail));
+  const onMessage = (e) => callback(cleanTheme(e.data));
   window.addEventListener(EVENT, onEvent);
   if (channel) channel.addEventListener("message", onMessage);
   return () => {

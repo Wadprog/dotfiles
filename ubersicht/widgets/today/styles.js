@@ -5,6 +5,7 @@ export const className = baseStyles + `
   .section { margin: 10px 0 4px; }
   .row { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
   .row input { accent-color: var(--accent); margin-top: 2px; }
+  .row.done input { accent-color: var(--success); }
   .row .txt { flex: 1; min-width: 0; }
   .row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .m { font-size: 11px; color: var(--subtext); }
@@ -12,7 +13,6 @@ export const className = baseStyles + `
   .due { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
   .due .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .due .m { font-size: 11px; color: var(--subtext); white-space: nowrap; }
-  .due.urgent .m { color: var(--accent); font-weight: 600; }
   .empty { padding: 4px 0; }
   .scroll { max-height: 280px; overflow-y: auto; }
   .tabs { gap: 4px; }
@@ -20,8 +20,6 @@ export const className = baseStyles + `
   .icons { gap: 6px; }
   .icon.spin { animation: spin 1s linear infinite; opacity: 0.6; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .notice { font-size: 12px; color: var(--subtext); background: var(--surface0);
-            border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
   .field { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 10px;
            border: 1px solid var(--surface1); background: var(--surface0); color: var(--text);
            font: inherit; outline: none; }
@@ -57,10 +55,11 @@ export const className = baseStyles + `
   .item { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--surface0); }
   .item-head { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
   .item-title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-  .item-head .m { font-size: 11px; color: var(--accent); white-space: nowrap; }
+  .item-head .m { font-size: 11px; color: var(--subtext); white-space: nowrap; }
   .item-notes { margin-top: 4px; color: var(--subtext); cursor: pointer; overflow-wrap: anywhere; }
   .item-notes.full { color: var(--text); white-space: pre-wrap; cursor: text; user-select: text; }
   .item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .item-actions .chip { background: var(--surface1); color: var(--text); }
-  .item-actions .chip.active { background: var(--accent); color: var(--base); }
+  .item-actions .chip.complete:hover { background: var(--success); color: var(--base); }
+  .item-actions .chip.active { background: var(--danger); color: var(--base); }
 `;

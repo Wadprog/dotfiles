@@ -131,9 +131,7 @@ export class Card extends React.Component {
     if (page === "theme") {
       return (
         <Page title="Theme" onClose={this.closePage}>
-          <ThemePicker flavor={theme.flavor} accent={theme.accent}
-                       onFlavor={(flavor) => saveTheme({ ...theme, flavor })}
-                       onAccent={(accent) => saveTheme({ ...theme, accent })} />
+          <ThemePicker theme={theme} onChange={(key, value) => saveTheme({ ...theme, [key]: value })} />
         </Page>
       );
     }

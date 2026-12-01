@@ -9,6 +9,7 @@ export const initialState = {
   school: [], tasks: [], reminders: [], inbox: [], linear: [], linearOn: false,
   failed: [],       // sources that could not be read
   notice: "",       // last failed action
+  noticeLevel: "danger",
   busy: false,      // an action is being saved
   day: "", picks: [],
   done: [],         // finished picks, cleared every day
@@ -86,7 +87,7 @@ export const updateState = (e, prev) => {
     case "WEEK": return { ...prev, weekOffset: e.offset };
 
     case "BUSY": return { ...prev, busy: true, notice: "" };
-    case "FAILED": return { ...prev, busy: false, notice: e.message };
+    case "FAILED": return { ...prev, busy: false, notice: e.message, noticeLevel: e.level || "danger" };
     case "IDLE": return { ...prev, busy: false };
     case "ADDED": return { ...prev, busy: false, draft: "", draftDue: "" };
     case "SCHEDULED":

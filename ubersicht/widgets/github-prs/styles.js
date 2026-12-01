@@ -3,8 +3,6 @@ import { baseStyles } from "../../styles/base.js";
 export const className = baseStyles + `
   .icon.spin { animation: spin 1s linear infinite; opacity: 0.6; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .notice { font-size: 12px; color: var(--subtext); background: var(--surface0);
-            border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
   .pr { display: block; padding: 6px 0; color: var(--text); text-decoration: none;
         border-top: 1px solid var(--surface0); }
   .pr:first-of-type { border-top: none; }

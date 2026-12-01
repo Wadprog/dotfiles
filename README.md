@@ -131,7 +131,7 @@ Desktop widgets for [Übersicht](https://tracesof.net/uebersicht/), stored in `u
 - `widgets/today/`: small GTD system: Today, Inbox, Plan and Week tabs (see below)
 - `lib/`: code shared by the widgets: `settings.js` (font, size, default theme, paths), `theme.js`, `components.js`, `storage.js`, `card.js` and `position.js` (drag to move)
 - `styles/`: CSS (`className`) for the single-file widgets, plus the shared `base.js`; folder widgets keep their own `styles.js`
-- `config/theme.json`: the theme and accent of every widget, linked to `~/.config/ubersicht-theme.json`
+- `config/theme.json`: the flavour and colors (accent, danger, warning, success, info) of every widget, linked to `~/.config/ubersicht-theme.json`
 - `config/pr-widget.json`: PR widget repo picks and position, linked to `~/.config/pr-widget.json`
 
 **Dependencies** (all in `homebrew/Brewfile`): `ubersicht`, `gh`, `ical-buddy`,

@@ -80,7 +80,9 @@ export const openItem = (state, dispatch, item) => {
     .then(() => dispatch({ type: "IDLE" }))
     .catch(() =>
       showInbox()
-        .then(() => dispatch({ type: "FAILED", message: "Couldn't find that reminder, so I opened your Inbox list." }))
+        .then(() => dispatch({
+          type: "FAILED", level: "warning", message: "Couldn't find that reminder, so I opened your Inbox list.",
+        }))
         .catch(() => dispatch({
           type: "FAILED",
           message: "Couldn't open Reminders. Allow Übersicht in System Settings > Privacy & Security > Automation.",
@@ -96,7 +98,10 @@ export const schedule = (state, dispatch, item, day) => {
       dispatch({ type: "SCHEDULED", item, task: JSON.parse(output) });
       if (item.src !== "inbox") return;
       completeReminder(item.externalId).catch(() =>
-        dispatch({ type: "FAILED", message: "Scheduled, but the reminder is still open. Complete it in Reminders." }));
+        dispatch({
+          type: "FAILED", level: "warning",
+          message: "Scheduled, but the reminder is still open. Complete it in Reminders.",
+        }));
     })
     .catch(() => dispatch({ type: "FAILED", message: "Couldn't schedule that. Try again in a bit." }));
 };

@@ -1,4 +1,5 @@
 import { Card } from "../lib/card.js";
+import { Notice } from "../lib/components.js";
 import { ICAL_BUDDY, configPath } from "../lib/settings.js";
 import { saveConfig } from "../lib/storage.js";
 
@@ -47,7 +48,7 @@ export const updateState = (event, prev) => {
 export const render = (state, dispatch) => (
   <Card position={state} onMove={state.loaded && ((position) => dispatch({ type: "MOVED", ...position }))}>
     <div className="heading">Today</div>
-    {state.failed && <div className="empty">Couldn't read your calendar. Retrying in a few minutes…</div>}
+    {state.failed && <Notice level="danger" text="Couldn't read your calendar. Retrying in a few minutes…" />}
     <div className="events">{state.events || (state.failed ? "" : "Nothing scheduled")}</div>
   </Card>
 );

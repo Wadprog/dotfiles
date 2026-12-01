@@ -1,12 +1,12 @@
 import { toggleDone } from "../actions.js";
-import { dueLabel } from "../dates.js";
+import { dueColor, dueLabel } from "../dates.js";
 import { deadlines, deadlinesLabel, isDone, todayItems } from "../selectors.js";
 import { ItemRow } from "./ItemRow.jsx";
 
 const DueRow = ({ item }) => (
-  <div className={"due" + (item.days <= 1 ? " urgent" : "")}>
+  <div className="due">
     <div className="t">{item.title}</div>
-    <div className="m">{dueLabel(item.days)}</div>
+    <div className={"m" + dueColor(item.days)}>{dueLabel(item.days)}</div>
   </div>
 );
 
@@ -16,7 +16,7 @@ const Deadlines = ({ state }) => {
   return (
     <div>
       <div className="section">{deadlinesLabel(state)}</div>
-      {items.length === 0 && <div className="empty">Nothing due</div>}
+      {items.length === 0 && <div className="empty text-success">Nothing due</div>}
       {items.map((item) => <DueRow key={item.id} item={item} />)}
     </div>
   );

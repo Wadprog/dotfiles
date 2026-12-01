@@ -1,4 +1,4 @@
-import { CARD_WIDTH, DEFAULT_ACCENT, DEFAULT_FLAVOR } from "./settings.js";
+import { CARD_WIDTH, COLOR_ROLES, DEFAULT_FLAVOR } from "./settings.js";
 
 // Catppuccin palettes
 export const FLAVORS = {
@@ -13,15 +13,31 @@ export const FLAVORS = {
 };
 export const FLAVOR_LABELS = { latte: "Latte", frappe: "Frappé", macchiato: "Macchiato", mocha: "Mocha" };
 
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
 export const palette = (flavor) => FLAVORS[flavor] || FLAVORS[DEFAULT_FLAVOR];
 
-// The CSS variables used in styles.js, as an inline style.
-export const themeVars = ({ flavor, accent }) => {
-  const p = palette(flavor);
-  return {
-    "--base": p.base, "--base-a": p.base + "d9", "--surface0": p.surface0, "--surface1": p.surface1,
-    "--text": p.text, "--subtext": p.subtext, "--accent": p.accents[accent] || p.accents[DEFAULT_ACCENT],
-  };
+// Replaces anything missing or unknown, such as colors added after the theme was saved.
+export const cleanTheme = (theme) => {
+  const given = theme || {};
+  const flavor = has(FLAVORS, given.flavor) ? given.flavor : DEFAULT_FLAVOR;
+  const { accents } = FLAVORS[flavor];
+  return COLOR_ROLES.reduce(
+    (clean, { key, fallback }) => ({ ...clean, [key]: has(accents, given[key]) ? given[key] : fallback }),
+    { flavor },
+  );
+};
+
+// The CSS variables used in styles.js, as an inline style. Expects a clean theme.
+export const themeVars = (theme) => {
+  const p = palette(theme.flavor);
+  return COLOR_ROLES.reduce(
+    (vars, { key }) => ({ ...vars, ["--" + key]: p.accents[theme[key]] }),
+    {
+      "--base": p.base, "--base-a": p.base + "d9", "--surface0": p.surface0, "--surface1": p.surface1,
+      "--text": p.text, "--subtext": p.subtext,
+    },
+  );
 };
 
 // A position saved on a bigger screen must not put the card, and its grip, out of reach.

@@ -1,6 +1,8 @@
+import { Notice } from "../../../lib/components.js";
+
 const NOTICES = {
-  rate: "GitHub needs a short break. Retrying in a few minutes…",
-  other: "Couldn't reach GitHub. Try ↻ in a bit.",
+  rate: { level: "warning", text: "GitHub needs a short break. Retrying in a few minutes…" },
+  other: { level: "danger", text: "Couldn't reach GitHub. Try ↻ in a bit." },
 };
 
 const PrRow = ({ pr }) => (
@@ -15,8 +17,8 @@ export const PrList = ({ prs, errKind }) => {
 
   return (
     <div>
-      {notice && <div className="notice">{notice}</div>}
-      {prs.length === 0 && !notice && <div className="empty">All clear 🎉</div>}
+      {notice && <Notice {...notice} />}
+      {prs.length === 0 && !notice && <div className="empty text-success">All clear 🎉</div>}
       {prs.map((pr) => <PrRow key={pr.url} pr={pr} />)}
     </div>
   );
