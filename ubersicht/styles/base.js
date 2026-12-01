@@ -8,6 +8,9 @@ export const baseStyles = `
   height: 100vh;
   pointer-events: none;
 
+  /* Only carries the theme variables; takes no space of its own. */
+  .themed { display: contents; }
+
   .card {
     position: absolute;
     pointer-events: auto;

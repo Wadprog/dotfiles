@@ -131,7 +131,8 @@ Desktop widgets for [Übersicht](https://tracesof.net/uebersicht/), stored in `u
 - `widgets/today/`: small GTD system: Today, Inbox, Plan and Week tabs (see below)
 - `lib/`: code shared by the widgets: `settings.js` (font, size, default theme, paths), `theme.js`, `components.js`, `storage.js`, `card.js` and `position.js` (drag to move)
 - `styles/`: CSS (`className`) for the single-file widgets, plus the shared `base.js`; folder widgets keep their own `styles.js`
-- `config/pr-widget.json`: PR widget theme, accent, repo picks and position, linked to `~/.config/pr-widget.json`
+- `config/theme.json`: the theme and accent of every widget, linked to `~/.config/ubersicht-theme.json`
+- `config/pr-widget.json`: PR widget repo picks and position, linked to `~/.config/pr-widget.json`
 
 **Dependencies** (all in `homebrew/Brewfile`): `ubersicht`, `gh`, `ical-buddy`,
 `reminders-cli` (tap `keith/formulae`) and `jq`. The weekly review also needs [Claude Code](https://claude.com/claude-code). The widgets
@@ -167,10 +168,11 @@ Scheduled runs need their own permission, and may ask again after a Homebrew upg
 all calendars. Notes, locations and attendees are left out. The widget itself shows the notes of Inbox items only. Never commit `~/.config/today-widget*`.
 
 To add a widget, put `<name>.jsx` or `<name>/index.jsx` in `widgets/`, import shared code from `../lib/`, rerun the
-setup script and restart Übersicht. Wrap the content in `<Card settings={state} onMove={...} menu={[...]}>` to get
-the theme, the position, the ⠿ drag grip and the right-click menu.
+setup script and restart Übersicht. Wrap the content in `<Card position={state} onMove={...}
+preferences={...}>` to get the shared theme, the position, the ⠿ drag grip and the right-click menu.
 
-**Settings:** right-click a widget and choose Edit widget.
+**Settings:** right-click a widget. **Theme** applies to every widget, and **Preferences** (if the widget has
+any) only to that one. Changes are saved right away.
 
 The setup script is safe to rerun. It backs up existing files with a
 `.backup.YYYYMMDD_HHMMSS` suffix before linking. Saving settings in the PR widget

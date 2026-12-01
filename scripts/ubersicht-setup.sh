@@ -87,6 +87,7 @@ setup_ubersicht() {
         link_with_backup "$widget" "$WIDGETS_DIR/$(basename "$(dirname "$widget")").jsx" || status=1
     done
     link_with_backup "$UBERSICHT_DIR/config/pr-widget.json" "$HOME/.config/pr-widget.json" || status=1
+    link_with_backup "$UBERSICHT_DIR/config/theme.json" "$HOME/.config/ubersicht-theme.json" || status=1
 
     link_with_backup "$UBERSICHT_DIR/scripts/gtd.js" "$HOME/.local/bin/ubersicht-gtd" || status=1
     link_with_backup "$UBERSICHT_DIR/scripts/gtd-data.sh" "$HOME/.local/bin/ubersicht-gtd-data" || status=1

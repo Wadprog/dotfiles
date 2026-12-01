@@ -1,19 +1,29 @@
 import { React } from "uebersicht";
 import { ContextMenu } from "./menu.js";
 import { dropPosition } from "./position.js";
-import { cardStyle, themeVars } from "./theme.js";
+import { Page } from "./page.js";
+import { ThemePicker } from "./components.js";
+import { cardPosition, themeVars } from "./theme.js";
+import { DEFAULT_THEME, loadTheme, onThemeChange, saveTheme } from "./themeStore.js";
 
 const PRIMARY_BUTTON = 0;
 
-// The floating card of a widget. With onMove({ x, y }) it gets a grip to drag it:
-// the card stays in place and a ghost follows the mouse until it is dropped.
-// With menu [{ label, onSelect }] it gets a right-click menu.
+// The floating card of a widget, with the theme shared by every widget.
+//
+//   position     { x, y }
+//   onMove       called with { x, y } after a drag; adds the grip. The card stays in
+//                place while a ghost follows the mouse until it is dropped.
+//   preferences  the widget's own settings, if it has any
+//   overlay      themed content outside the card, such as a large panel
+//
+// Right-clicking offers Preferences (if given) and Theme.
 export class Card extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { ghost: null, menuAt: null };
+    this.state = { ghost: null, menuAt: null, page: null, theme: DEFAULT_THEME };
     this.onContextMenu = this.onContextMenu.bind(this);
     this.closeMenu = () => this.setState({ menuAt: null });
+    this.closePage = () => this.setState({ page: null });
     this.setCard = (element) => { this.card = element; };
     this.onGrip = this.onGrip.bind(this);
     this.onMouseMove = this.onMouseMove.bind(this);
@@ -21,9 +31,23 @@ export class Card extends React.Component {
     this.onKeyDown = this.onKeyDown.bind(this);
   }
 
-  componentDidMount() { this.keepTopVisible(); }
+  componentDidMount() {
+    this.keepTopVisible();
+    const show = (theme) => this.setState({ theme });
+    let changed = false;
+    this.stopTheme = onThemeChange((theme) => {
+      changed = true;
+      show(theme);
+    });
+    // A change made while the file was being read is newer than the file.
+    loadTheme().then((theme) => { if (theme && !changed && this.stopTheme) show(theme); });
+  }
   componentDidUpdate() { this.keepTopVisible(); }
-  componentWillUnmount() { this.stopListening(); }
+  componentWillUnmount() {
+    this.stopListening();
+    this.stopTheme();
+    this.stopTheme = null;
+  }
 
   // The card grows upwards from its bottom edge. If its content gets too tall, or
   // the screen smaller, shift it down so the grip stays reachable.
@@ -58,7 +82,7 @@ export class Card extends React.Component {
 
   onContextMenu(e) {
     e.preventDefault();
-    if (this.props.menu && !this.drag) this.setState({ menuAt: { x: e.clientX, y: e.clientY } });
+    if (!this.drag) this.setState({ menuAt: { x: e.clientX, y: e.clientY } });
   }
 
   ghostAt(e) {
@@ -92,25 +116,53 @@ export class Card extends React.Component {
     this.setState({ ghost: null });
   }
 
+  menuItems() {
+    const open = (page) => () => this.setState({ page });
+    return [
+      this.props.preferences && { label: "Preferences", onSelect: open("preferences") },
+      { label: "Theme", onSelect: open("theme") },
+    ].filter(Boolean);
+  }
+
+  content() {
+    const { preferences, children } = this.props;
+    const { page, theme } = this.state;
+
+    if (page === "theme") {
+      return (
+        <Page title="Theme" onClose={this.closePage}>
+          <ThemePicker flavor={theme.flavor} accent={theme.accent}
+                       onFlavor={(flavor) => saveTheme({ ...theme, flavor })}
+                       onAccent={(accent) => saveTheme({ ...theme, accent })} />
+        </Page>
+      );
+    }
+    if (page === "preferences" && preferences) {
+      return <Page title="Preferences" onClose={this.closePage}>{preferences}</Page>;
+    }
+    return children;
+  }
+
   render() {
-    const { settings, onMove, menu, children } = this.props;
-    const { ghost, menuAt } = this.state;
+    const { position, onMove, overlay } = this.props;
+    const { ghost, menuAt, theme } = this.state;
 
     return (
-      <React.Fragment>
-        <div className="card" style={cardStyle(settings)} ref={this.setCard} onContextMenu={this.onContextMenu}>
+      <div className="themed" style={themeVars(theme)}>
+        <div className="card" style={cardPosition(position)} ref={this.setCard} onContextMenu={this.onContextMenu}>
           {onMove && <div className="grip" title="Drag to move" onMouseDown={this.onGrip}>⠿</div>}
-          {children}
+          {this.content()}
         </div>
+        {overlay}
         {ghost && (
-          <div className="drag-layer" style={themeVars(settings)}>
+          <div className="drag-layer">
             <div className="ghost" style={ghost} />
           </div>
         )}
-        {menuAt && menu && (
-          <ContextMenu x={menuAt.x} y={menuAt.y} items={menu} settings={settings} onClose={this.closeMenu} />
+        {menuAt && (
+          <ContextMenu x={menuAt.x} y={menuAt.y} items={this.menuItems()} onClose={this.closeMenu} />
         )}
-      </React.Fragment>
+      </div>
     );
   }
 }

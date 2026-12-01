@@ -23,17 +23,10 @@ const ViewTabs = ({ state, dispatch }) => {
 
 export const Header = ({ state, dispatch }) => (
   <div className="tabs">
-    {state.showSettings
-      ? <div className="tab active">Settings</div>
-      : <ViewTabs state={state} dispatch={dispatch} />}
+    <ViewTabs state={state} dispatch={dispatch} />
     <div className="icons">
-      {!state.showSettings && (
-        <div className={"icon" + (state.refreshing ? " spin" : "")} title="Refresh"
-             onClick={() => refresh(state, dispatch)}>↻</div>
-      )}
-      {state.showSettings && (
-        <div className="icon" title="Close settings" onClick={() => dispatch({ type: "TOGGLE_SETTINGS" })}>✕</div>
-      )}
+      <div className={"icon" + (state.refreshing ? " spin" : "")} title="Refresh"
+           onClick={() => refresh(state, dispatch)}>↻</div>
     </div>
   </div>
 );

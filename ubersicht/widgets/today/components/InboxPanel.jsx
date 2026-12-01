@@ -1,5 +1,4 @@
 import { React } from "uebersicht";
-import { themeVars } from "../../../lib/theme.js";
 import { noticeFor } from "../selectors.js";
 import { PanelForm } from "./PanelForm.jsx";
 import { PanelItem } from "./PanelItem.jsx";
@@ -21,7 +20,7 @@ export class InboxPanel extends React.Component {
     const notice = noticeFor(state);
 
     return (
-      <div className="backdrop" style={themeVars(state)} onClick={this.onBackdrop}>
+      <div className="backdrop" onClick={this.onBackdrop}>
         <div className={"panel" + (state.busy ? " saving" : "")}>
           <div className="tabs">
             <div className="panel-title">Inbox ({state.inbox.length})</div>

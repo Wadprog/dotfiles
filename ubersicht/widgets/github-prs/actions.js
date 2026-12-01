@@ -11,14 +11,17 @@ export const refresh = (state, dispatch) => {
     .catch((error) => dispatch({ type: "DATA", output: "", error }));
 };
 
-export const save = ({ selected, flavor, accent, x, y }, dispatch) => {
-  const saved = { repos: selected, flavor, accent, x, y };
-  saveConfig(SETTINGS, saved).then(() => dispatch({ type: "SAVED", saved }));
+const persist = ({ selected, x, y }) => saveConfig(SETTINGS, { repos: selected, x, y });
+
+export const toggleRepo = (state, dispatch, repo) => {
+  const selected = state.selected.includes(repo)
+    ? state.selected.filter((r) => r !== repo)
+    : [...state.selected, repo];
+  dispatch({ type: "SELECT_REPOS", selected });
+  persist({ ...state, selected });
 };
 
-// Saves only the position, so unsaved changes in the settings panel stay unsaved.
 export const move = (state, dispatch, { x, y }) => {
-  const saved = { ...state.saved, x, y };
-  dispatch({ type: "MOVED", x, y, saved });
-  saveConfig(SETTINGS, saved);
+  dispatch({ type: "MOVED", x, y });
+  persist({ ...state, x, y });
 };

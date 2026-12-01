@@ -1,5 +1,4 @@
 import { React } from "uebersicht";
-import { themeVars } from "./theme.js";
 
 const WIDTH = 160;
 const ITEM_HEIGHT = 32;
@@ -17,7 +16,7 @@ export class ContextMenu extends React.Component {
   componentWillUnmount() { window.removeEventListener("keydown", this.onKeyDown); }
 
   render() {
-    const { x, y, items, settings, onClose } = this.props;
+    const { x, y, items, onClose } = this.props;
     const height = items.length * ITEM_HEIGHT + PADDING;
     const style = {
       width: WIDTH,
@@ -26,7 +25,7 @@ export class ContextMenu extends React.Component {
     };
 
     return (
-      <div className="menu-layer" style={themeVars(settings)} onMouseDown={this.onOutside}>
+      <div className="menu-layer" onMouseDown={this.onOutside}>
         <div className="menu" style={style}>
           {items.map(({ label, onSelect }) => (
             <div key={label} className="menu-item" onClick={() => { onClose(); onSelect(); }}>{label}</div>

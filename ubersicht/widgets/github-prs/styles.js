@@ -14,6 +14,4 @@ export const className = baseStyles + `
   .list { max-height: 160px; overflow-y: auto; }
   .check { display: flex; gap: 8px; padding: 4px 0; cursor: pointer; }
   .check input { accent-color: var(--accent); }
-  .save { margin-top: 10px; padding: 5px 12px; border-radius: 10px; cursor: pointer;
-          background: var(--accent); color: var(--base); display: inline-block; font-weight: 600; }
 `;

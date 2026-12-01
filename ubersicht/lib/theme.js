@@ -28,9 +28,8 @@ export const themeVars = ({ flavor, accent }) => {
 const within = (value, screen, size) => `max(0px, min(${value}px, 100${screen} - ${size}px))`;
 const MIN_VISIBLE_HEIGHT = 100;
 
-// Inline style for a .card: its position plus the theme.
-export const cardStyle = (settings) => ({
-  left: within(settings.x, "vw", CARD_WIDTH),
-  bottom: within(settings.y, "vh", MIN_VISIBLE_HEIGHT),
-  ...themeVars(settings),
+// Inline style for a .card: where it sits on the screen.
+export const cardPosition = ({ x, y }) => ({
+  left: within(x, "vw", CARD_WIDTH),
+  bottom: within(y, "vh", MIN_VISIBLE_HEIGHT),
 });

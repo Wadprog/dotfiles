@@ -1,14 +1,6 @@
-import { FONT_FAMILY } from "../lib/settings.js";
+import { baseStyles } from "./base.js";
 
-export const className = `
-  top: 40px;
-  left: 40px;
-  max-width: 420px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.45);
-  color: white;
-  font-family: ${FONT_FAMILY};
-  font-size: 15px;
-  white-space: pre-wrap;
+export const className = baseStyles + `
+  .heading { margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--accent); }
+  .events { white-space: pre-wrap; overflow-wrap: anywhere; }
 `;

@@ -1,4 +1,3 @@
-import { DEFAULT_ACCENT, DEFAULT_FLAVOR } from "../../lib/settings.js";
 import { today } from "./dates.js";
 import { parseOutput } from "./parse.js";
 import { persist } from "./storage.js";
@@ -6,7 +5,7 @@ import { persist } from "./storage.js";
 const EMPTY_FORM = { title: "", notes: "", due: "", tag: "" };
 
 export const initialState = {
-  loaded: false, view: "today", showSettings: false, refreshing: false,
+  loaded: false, view: "today", refreshing: false,
   school: [], tasks: [], reminders: [], inbox: [], linear: [], linearOn: false,
   failed: [],       // sources that could not be read
   notice: "",       // last failed action
@@ -19,10 +18,10 @@ export const initialState = {
   form: EMPTY_FORM, // the panel's capture form
   planning: "", weekOffset: 0,
   review: { generated: "", body: "" }, reviewStatus: "",
-  leadDays: 3, flavor: DEFAULT_FLAVOR, accent: DEFAULT_ACCENT, x: 20, y: 420,
+  leadDays: 3, x: 20, y: 420,
 };
 
-const SAVED_SETTINGS = ["leadDays", "flavor", "accent", "x", "y"];
+const SAVED_SETTINGS = ["leadDays", "x", "y"];
 
 const toggle = (ids, id) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
 
@@ -81,7 +80,6 @@ const withPersist = (next) => {
 export const updateState = (e, prev) => {
   switch (e.type) {
     case "VIEW": return { ...prev, view: e.view, notice: "" };
-    case "TOGGLE_SETTINGS": return { ...prev, showSettings: !prev.showSettings };
     case "REFRESHING": return { ...prev, refreshing: true };
     case "DRAFT": return { ...prev, [e.key]: e.value };
     case "PLANNING": return { ...prev, planning: prev.planning === e.id ? "" : e.id };
