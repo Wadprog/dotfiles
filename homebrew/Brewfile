@@ -60,6 +60,7 @@ cask "wezterm"          # Terminal emulator
 cask "visual-studio-code"
 cask "docker-desktop"
 cask "vorssaint"
+cask "ubersicht"
 
 # Optional: Uncomment if needed
 # cask "google-chrome"
