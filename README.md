@@ -126,8 +126,11 @@ Custom terminal configuration featuring:
 
 Desktop widgets for [Übersicht](https://tracesof.net/uebersicht/), stored in `ubersicht/`:
 
-- `widgets/github-prs.jsx`: open GitHub PRs to review and your own (uses `gh`)
+- `widgets/github-prs/`: open GitHub PRs to review and your own (uses `gh`)
 - `widgets/calender.jsx`: today's calendar events (uses `icalBuddy`)
+- `widgets/today/`: daily plan from calendar, school deadlines and Linear (uses `icalBuddy`)
+- `lib/`: code shared by the widgets: `settings.js` (font, size, default theme, paths), `theme.js`, `components.js`, `storage.js`
+- `styles/`: CSS (`className`) for the single-file widgets, plus the shared `base.js`; folder widgets keep their own `styles.js`
 - `config/pr-widget.json`: PR widget theme, accent, repo picks and position, linked to `~/.config/pr-widget.json`
 
 **Dependencies** (all in `homebrew/Brewfile`): `ubersicht`, `gh`, `ical-buddy`. The widgets
@@ -139,6 +142,12 @@ call `/opt/homebrew/bin` directly, so they need an Apple Silicon Mac.
 2. `gh auth login`
 3. `./scripts/ubersicht-setup.sh`
 4. Open Übersicht, or restart it if it was already running, and allow calendar access when prompted.
+
+For Linear in the today widget, put `LINEAR_API_KEY=...` in `~/.config/today-widget.env`. Keep that
+file and `~/.config/today-widget.json` (your picked tasks) out of this repo.
+
+To add a widget, put `<name>.jsx` or `<name>/index.jsx` in `widgets/`, import shared code from `../lib/`, rerun the
+setup script and restart Übersicht.
 
 The setup script is safe to rerun. It backs up existing files with a
 `.backup.YYYYMMDD_HHMMSS` suffix before linking. Saving settings in the PR widget

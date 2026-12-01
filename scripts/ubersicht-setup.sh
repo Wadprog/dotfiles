@@ -52,6 +52,11 @@ setup_ubersicht() {
     for widget in "$UBERSICHT_DIR"/widgets/*.jsx; do
         link_with_backup "$widget" "$WIDGETS_DIR/$(basename "$widget")" || status=1
     done
+    # A folder widget is linked as <folder>.jsx, which is the name Übersicht uses as its ID
+    for widget in "$UBERSICHT_DIR"/widgets/*/index.jsx; do
+        [ -e "$widget" ] || continue
+        link_with_backup "$widget" "$WIDGETS_DIR/$(basename "$(dirname "$widget")").jsx" || status=1
+    done
     link_with_backup "$UBERSICHT_DIR/config/pr-widget.json" "$HOME/.config/pr-widget.json" || status=1
 
     # Übersicht only picks up new symlinks when it starts
