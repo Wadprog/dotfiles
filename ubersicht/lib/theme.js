@@ -24,10 +24,13 @@ export const themeVars = ({ flavor, accent }) => {
   };
 };
 
+// A position saved on a bigger screen must not put the card, and its grip, out of reach.
+const within = (value, screen, size) => `max(0px, min(${value}px, 100${screen} - ${size}px))`;
+const MIN_VISIBLE_HEIGHT = 100;
+
 // Inline style for a .card: its position plus the theme.
 export const cardStyle = (settings) => ({
-  left: settings.x + "px", bottom: settings.y + "px", ...themeVars(settings),
+  left: within(settings.x, "vw", CARD_WIDTH),
+  bottom: within(settings.y, "vh", MIN_VISIBLE_HEIGHT),
+  ...themeVars(settings),
 });
-
-export const maxX = () => Math.max(0, window.innerWidth - CARD_WIDTH);
-export const maxY = () => Math.max(0, window.innerHeight - 100);

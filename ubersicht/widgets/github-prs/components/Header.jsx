@@ -5,7 +5,6 @@ import { refresh } from "../actions.js";
 const SETTINGS_TABS = [
   { id: "theme", label: "Theme" },
   { id: "repos", label: "Repos" },
-  { id: "position", label: "Position" },
 ];
 
 const SettingsTabs = ({ current, dispatch }) => (

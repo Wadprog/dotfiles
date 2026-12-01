@@ -1,7 +1,7 @@
-import { PositionPicker, Stepper, ThemePicker } from "../../../lib/components.js";
+import { Stepper, ThemePicker } from "../../../lib/components.js";
 
 export const SettingsPanel = ({ state, dispatch }) => {
-  const { leadDays, flavor, accent, x, y } = state;
+  const { leadDays, flavor, accent } = state;
   const set = (key, value) => dispatch({ type: "SET", key, value });
 
   return (
@@ -11,7 +11,6 @@ export const SettingsPanel = ({ state, dispatch }) => {
                onChange={(v) => set("leadDays", v)} />
       <ThemePicker flavor={flavor} accent={accent}
                    onFlavor={(v) => set("flavor", v)} onAccent={(v) => set("accent", v)} />
-      <PositionPicker x={x} y={y} onChange={set} />
     </div>
   );
 };

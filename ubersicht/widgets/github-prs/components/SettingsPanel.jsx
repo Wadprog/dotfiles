@@ -1,4 +1,4 @@
-import { PositionPicker, ThemePicker } from "../../../lib/components.js";
+import { ThemePicker } from "../../../lib/components.js";
 import { save } from "../actions.js";
 import { knownRepos } from "../selectors.js";
 
@@ -30,18 +30,10 @@ const RepoSettings = ({ state, dispatch }) => {
   );
 };
 
-const PositionSettings = ({ state, dispatch }) => (
-  <div>
-    <PositionPicker x={state.x} y={state.y}
-                    onChange={(axis, value) => dispatch({ type: "POS", axis, value })} />
-  </div>
-);
-
 export const SettingsPanel = ({ state, dispatch }) => (
   <div>
     {state.settingsTab === "theme" && <ThemeSettings state={state} dispatch={dispatch} />}
     {state.settingsTab === "repos" && <RepoSettings state={state} dispatch={dispatch} />}
-    {state.settingsTab === "position" && <PositionSettings state={state} dispatch={dispatch} />}
     <div className="save" onClick={() => save(state, dispatch)}>Save</div>
   </div>
 );

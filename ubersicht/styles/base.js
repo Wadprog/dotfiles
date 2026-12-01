@@ -43,12 +43,13 @@ export const baseStyles = `
   .swatch.active { border-color: var(--text); }
   .ctl { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
   .ctl .label { width: 14px; font-weight: 600; }
-  .ctl input[type=range] { flex: 1; accent-color: var(--accent); }
   .ctl .val { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
   .nudge { width: 22px; height: 22px; border-radius: 6px; cursor: pointer; text-align: center;
            line-height: 22px; background: var(--surface0); color: var(--text); }
   .grip { position: absolute; top: 2px; right: 6px; padding: 1px 4px; font-size: 12px; line-height: 1;
-          color: var(--subtext); cursor: grab; user-select: none; -webkit-user-select: none; }
+          color: var(--subtext); cursor: grab; user-select: none; -webkit-user-select: none;
+          opacity: 0; transition: opacity 0.15s; }
+  .card:hover .grip { opacity: 1; }
   /* Covers the screen during a drag so the cursor and mouse events don't depend on what is below. */
   .drag-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 20;
                 pointer-events: auto; cursor: grabbing; }

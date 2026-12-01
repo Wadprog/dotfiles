@@ -17,7 +17,17 @@ export class Card extends React.Component {
     this.onKeyDown = this.onKeyDown.bind(this);
   }
 
+  componentDidMount() { this.keepTopVisible(); }
+  componentDidUpdate() { this.keepTopVisible(); }
   componentWillUnmount() { this.stopListening(); }
+
+  // The card grows upwards from its bottom edge. If its content gets too tall, or
+  // the screen smaller, shift it down so the grip stays reachable.
+  keepTopVisible() {
+    this.card.style.marginBottom = "0px";
+    const { top } = this.card.getBoundingClientRect();
+    if (top < 0) this.card.style.marginBottom = `${Math.floor(top)}px`;
+  }
 
   startListening() {
     window.addEventListener("mousemove", this.onMouseMove);

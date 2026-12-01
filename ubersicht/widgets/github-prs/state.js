@@ -52,7 +52,6 @@ export const updateState = (event, prev) => {
     }
     case "FLAVOR": return { ...prev, flavor: event.flavor };
     case "ACCENT": return { ...prev, accent: event.accent };
-    case "POS": return { ...prev, [event.axis]: Math.max(0, event.value) };
     case "SAVED": return { ...prev, showSettings: false, saved: event.saved };
     case "MOVED": return { ...prev, x: event.x, y: event.y, saved: event.saved };
     case "REFRESHING": return { ...prev, refreshing: true };
