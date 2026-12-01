@@ -31,9 +31,9 @@ export const Header = ({ state, dispatch }) => (
         <div className={"icon" + (state.refreshing ? " spin" : "")} title="Refresh"
              onClick={() => refresh(state, dispatch)}>↻</div>
       )}
-      <div className="icon" title="Settings" onClick={() => dispatch({ type: "TOGGLE_SETTINGS" })}>
-        {state.showSettings ? "✕" : "⚙︎"}
-      </div>
+      {state.showSettings && (
+        <div className="icon" title="Close settings" onClick={() => dispatch({ type: "TOGGLE_SETTINGS" })}>✕</div>
+      )}
     </div>
   </div>
 );

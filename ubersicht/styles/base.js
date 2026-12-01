@@ -55,4 +55,11 @@ export const baseStyles = `
                 pointer-events: auto; cursor: grabbing; }
   .ghost { position: absolute; box-sizing: border-box; border: 2px dashed var(--accent);
            border-radius: 20px; background: var(--surface0); opacity: 0.6; }
+  .menu-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 20;
+                pointer-events: auto; font-family: ${FONT_FAMILY}; font-size: ${FONT_SIZE}; }
+  .menu { position: absolute; box-sizing: border-box; padding: 5px; border-radius: 10px;
+          background: var(--base); border: 1px solid var(--surface1); color: var(--text);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+  .menu-item { height: 32px; line-height: 32px; padding: 0 10px; border-radius: 6px; cursor: pointer; }
+  .menu-item:hover { background: var(--accent); color: var(--base); }
 `;

@@ -167,8 +167,10 @@ Scheduled runs need their own permission, and may ask again after a Homebrew upg
 all calendars. Notes, locations and attendees are left out. The widget itself shows the notes of Inbox items only. Never commit `~/.config/today-widget*`.
 
 To add a widget, put `<name>.jsx` or `<name>/index.jsx` in `widgets/`, import shared code from `../lib/`, rerun the
-setup script and restart Übersicht. Wrap the content in `<Card settings={state} onMove={...}>` to get the theme,
-the position and the ⠿ drag grip.
+setup script and restart Übersicht. Wrap the content in `<Card settings={state} onMove={...} menu={[...]}>` to get
+the theme, the position, the ⠿ drag grip and the right-click menu.
+
+**Settings:** right-click a widget and choose Edit widget.
 
 The setup script is safe to rerun. It backs up existing files with a
 `.backup.YYYYMMDD_HHMMSS` suffix before linking. Saving settings in the PR widget

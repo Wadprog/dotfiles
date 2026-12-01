@@ -15,9 +15,15 @@ export const render = (state, dispatch) => {
   const View = state.showSettings ? SettingsPanel : VIEWS[state.view];
   const notice = noticeFor(state);
 
+  const menu = [{
+    label: state.showSettings ? "Close settings" : "Edit widget",
+    onSelect: () => dispatch({ type: "TOGGLE_SETTINGS" }),
+  }];
+
   return (
     <React.Fragment>
-      <Card settings={state} onMove={state.loaded && ((position) => dispatch({ type: "MOVED", ...position }))}>
+      <Card settings={state} menu={menu}
+            onMove={state.loaded && ((position) => dispatch({ type: "MOVED", ...position }))}>
         <Header state={state} dispatch={dispatch} />
         {notice && <div className="notice">{notice}</div>}
         <View state={state} dispatch={dispatch} />
